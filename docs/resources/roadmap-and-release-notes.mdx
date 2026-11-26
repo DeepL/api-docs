@@ -8,6 +8,14 @@ rss: true
 - Editing the contents of an existing [translation memory](/docs/customize/using-translation-memories) via API
 </Update>
 
+<Update label="December 2026">
+## December 1 - Translation Memory Matches in Text Translation
+- A [translation memory](/docs/customize/using-translation-memories) reuses your stored translations for matching segments. [`POST /v2/translate`](/api-reference/translate/request-translation) can now report which stored segments made it into each translated text and where, so you can, for example, send only the freshly translated parts to human review.
+- Set [`show_translation_memory_matches`](/api-reference/translate/request-translation#body-show-translation-memory-matches) to `true` on a request with a `translation_memory_id` or a `style_profile_id`. Each translation then returns `customizations.translation_memory_matches`, with the translation memory ID, segment ID, match score, and the `text_ranges` the segment covers in `text`, counted in Unicode code points. An empty list means nothing from the translation memory reached the output.
+- `text_ranges` is omitted when `tag_handling` is set. A request without a translation memory or a style profile is rejected with `400 Bad Request`.
+- See [See which segments came from the translation memory](/docs/customize/using-translation-memories#step-4-see-which-segments-came-from-the-translation-memory) for an example.
+</Update>
+
 <Update label="November 2026">
 ## November 30 - Example Documents API
 - An [example document](/docs/customize/using-example-documents) is a document written in the language you translate into, such as a published newsletter or a product manual. When a translation request references it, DeepL adapts the translation to the document's style, tone, and terminology. You can now import, list, retrieve, and delete example documents through the API.
