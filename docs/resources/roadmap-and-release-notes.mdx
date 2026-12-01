@@ -9,6 +9,14 @@ rss: true
 </Update>
 
 <Update label="November 2026">
+## November 30 - Example Documents API
+- An [example document](/docs/customize/using-example-documents) is a document written in the language you translate into, such as a published newsletter or a product manual. When a translation request references it, DeepL adapts the translation to the document's style, tone, and terminology. You can now import, list, retrieve, and delete example documents through the API.
+- [`POST /v3/example_documents/import`](/api-reference/example-documents/import-an-example-document) creates an example document from a file. The request declares the file and returns a signed upload URL plus a `job_id`; you upload the file to that URL and poll [`GET /v3/example_documents/jobs/{job_id}`](/api-reference/example-documents/retrieve-an-example-document-import-job) for the new `example_document_id`.
+- [`GET /v3/example_documents`](/api-reference/example-documents/list-example-documents) lists the example documents on your account, [`GET /v3/example_documents/{example_document_id}`](/api-reference/example-documents/retrieve-an-example-document) retrieves a single one, and [`DELETE /v3/example_documents/{example_document_id}`](/api-reference/example-documents/delete-an-example-document) permanently deletes one.
+- To translate with example documents, pass up to 10 IDs in `customizations.example_document_ids` on [`POST /v2/translate`](/api-reference/translate/request-translation). The request must have a JSON body. Document translation does not support example documents yet.
+- Example documents are applied to translations into German, English, Spanish, French, and Italian, including their regional variants. The current list is returned by [`GET /v3/languages?resource=example_documents`](/docs/languages/using-the-languages-api) and shown in [Languages supported](/docs/getting-started/supported-languages).
+- Scoped API keys can be limited with the new `example_documents:read` and `example_documents:write` scopes. See [permission scopes](/docs/admin/permission-scopes).
+
 ## November 30 - API Workspaces (Beta)
 - API Workspaces let you group API keys into named workspaces and see usage for each workspace in your DeepL account. Use them to separate keys by team, product, or environment.
 - Keys created in a workspace belong to it permanently, and subscription-level key limits and cost control still apply across all keys.
