@@ -23,7 +23,14 @@ Evaluations resolve only within the account that requested them. A job ID belong
 
 A completed evaluation and a failed one both return `200`, so `status` rather than the HTTP status code distinguishes them. A malformed `job_id` returns `400` without reaching an evaluation.
 
-`error.code` is currently always `evaluation_failed`, so the response does not distinguish one cause of failure from another.
+`error.code` tells you why there is no report:
+
+| **`error.code`** | **Meaning** |
+|---|---|
+| `evaluation_failed` | The evaluation produced no report. |
+| `cancelled_by_caller` | The evaluation was cancelled, for example because the document it belongs to was deleted. |
+
+Both codes are final: polling again returns the same result. New values for `error.code` may be added without warning.
 
 ## Segment text
 

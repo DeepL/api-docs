@@ -13194,7 +13194,7 @@
             "properties": {
               "code": {
                 "type": "string",
-                "description": "Machine-readable error code. Currently always `evaluation_failed`.",
+                "description": "Machine-readable error code. `evaluation_failed` when the evaluation produced no report, or `cancelled_by_caller` when the evaluation was cancelled.",
                 "example": "evaluation_failed"
               },
               "message": {
