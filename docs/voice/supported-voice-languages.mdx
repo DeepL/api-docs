@@ -69,4 +69,6 @@ Translation is always provided by DeepL. For some languages, transcription and t
 
 To retrieve supported languages and feature availability programmatically, call [`GET /v3/languages?resource=voice`](/docs/languages/using-the-languages-api) and check for the `transcription` and `translated_speech` feature keys. The `external` flag on these features indicates if they are provided by an external service partner.
 
+A subset of these languages can use the Aure v2 speech-to-speech model. See [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements) for the languages and conditions.
+
 For audio format support and session limits, see [Voice API Requirements](/docs/voice/voice-api-requirements).

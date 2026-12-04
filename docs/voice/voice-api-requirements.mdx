@@ -1,6 +1,6 @@
 ---
 title: "Voice API Requirements"
-description: "Audio format requirements and session limits for the DeepL Voice API: supported codecs and containers, chunk sizes, and connection rules."
+description: "Audio format requirements and session limits for the DeepL Voice API: supported codecs and containers, chunk sizes, connection rules, and the conditions for the Aure v2 model."
 ---
 
 ## Supported audio formats
@@ -30,5 +30,25 @@ For the detailed list of supported input audio formats, see [Source Media Conten
 * Using any given token more than once to establish a WebSocket connection terminates the associated session immediately for security reasons
 
 If you need more translation targets or translated speech targets than these limits allow, open multiple concurrent sessions over the same source audio.
+
+## Aure v2 requirements
+
+The API uses the [Aure v2 model](/docs/voice/understanding-voice-sessions#translated-speech-with-aure-v2) for a session's translated speech target only when the session meets all of these conditions:
+
+| **Condition** | **Requirement** |
+| :--- | :--- |
+| Languages | Source and target each English, French, German, Japanese, Korean, or Spanish. French (Canadian) and Spanish (Latin American) targets don't qualify |
+| Source language | Fixed on the session request, not passed as a hint for language detection |
+| Voice | Speaker match for the translated speech target |
+| Glossaries | None for the translated speech target |
+| [Spoken terms](/docs/customize/improving-transcription-with-spoken-terms) | None for the session |
+
+If a condition isn't met, the session starts as usual and gets standard translated speech instead.
+
+<Warning>
+    Aure v2 requires speaker match. A preset male or female voice, or the default voice, always uses standard translated speech.
+</Warning>
+
+The language, source language, glossary, and spoken terms restrictions are temporary. Support for more languages, source language detection, glossaries, and spoken terms will be added in future updates.
 
 For language availability, see [Supported Voice Languages](/docs/voice/supported-voice-languages).

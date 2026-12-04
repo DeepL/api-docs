@@ -9,6 +9,11 @@ rss: true
 </Update>
 
 <Update label="December 2026">
+## December 4 - Aure v2 Speech-to-Speech Translation for the Voice API
+- The [Voice API](/docs/voice/overview) now uses Aure v2 automatically in qualifying sessions. Compared with standard translated speech, it translates more accurately and shortens the delay between the speaker and the translated speech, most of all for Japanese and Korean targets.
+- A session qualifies when source and target are each English, French, German, Japanese, Korean, or Spanish, [`source_language_mode`](/api-reference/voice/request-session) is `fixed`, [`target_media_voice`](/api-reference/voice/request-session) is `match`, and no glossary or spoken terms are applied. Other sessions get standard translated speech, without an error.
+- See [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements) for the full conditions.
+
 ## December 1 - Translation Memory Matches in Text Translation
 - A [translation memory](/docs/customize/using-translation-memories) reuses your stored translations for matching segments. [`POST /v2/translate`](/api-reference/translate/request-translation) can now report which stored segments made it into each translated text and where, so you can, for example, send only the freshly translated parts to human review.
 - Set [`show_translation_memory_matches`](/api-reference/translate/request-translation#body-show-translation-memory-matches) to `true` on a request with a `translation_memory_id` or a `style_profile_id`. Each translation then returns `customizations.translation_memory_matches`, with the translation memory ID, segment ID, match score, and the `text_ranges` the segment covers in `text`, counted in Unicode code points. An empty list means nothing from the translation memory reached the output.
