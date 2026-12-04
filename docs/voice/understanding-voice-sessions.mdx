@@ -1,6 +1,6 @@
 ---
 title: "Understanding Voice Sessions"
-description: "Understand the lifecycle of a DeepL Voice API session: how connections are established, how tokens secure reconnection, and how audio and results flow."
+description: "Understand the lifecycle of a DeepL Voice API session: how connections are established, how tokens secure reconnection, how audio and results flow, and when sessions use the Aure v2 model."
 ---
 
 This page explains the lifecycle of a Voice API session: how a connection is established, how tokens keep it secure and resumable, and how audio and results flow over the WebSocket. To run this flow end to end first, see the [Real-Time Voice Quickstart](/docs/voice/real-time-voice-quickstart).
@@ -121,3 +121,9 @@ sequenceDiagram
 ```
 `par` means parallel execution and `loop` means looped execution.
 </Accordion>
+
+## Translated speech with Aure v2
+
+Aure v2 is DeepL's speech-to-speech translation model. Compared with standard translated speech, it translates more accurately and shortens the delay between the speaker and the translated speech. The shorter delay is most noticeable for target languages such as Japanese and Korean.
+
+The API uses it automatically when the session qualifies, and otherwise delivers [translated speech](#translated-speech) as described above. A session qualifies when it requests speaker match, fixes the source language, uses supported languages, and applies no glossaries or spoken terms. See [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements) for the exact conditions.

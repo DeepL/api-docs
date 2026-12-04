@@ -9255,6 +9255,9 @@ components:
 
         Requesting `match` for a target language that does not support it is not an error: the
         session is created and that language's translated speech uses a preset voice instead.
+
+        `match` is also required for the Aure v2 speech-to-speech model. See
+        [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements).
       type: string
       enum:
       - male
@@ -9381,6 +9384,9 @@ components:
         Controls how the source_language value is used.
         - `auto`: Treats source language as a hint; server can override
         - `fixed`: Treats source language as mandatory; server must use this language. Requires `source_language`.
+
+        The Aure v2 speech-to-speech model requires `fixed`. See
+        [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements).
       enum:
         - auto
         - fixed

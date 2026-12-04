@@ -12090,7 +12090,7 @@
         "example": "json"
       },
       "VoiceTargetMediaVoice": {
-        "description": "Target audio voice selection for synthesized speech. The default voice is language dependent.\nUse `match` for speaker match, which produces translated speech with a voice close to the speaker's voice. Speaker match is only available for target languages whose translated speech is provided by DeepL, not for languages provided through external service partners. See the [supported languages table](/docs/voice/supported-voice-languages) for details.\nRequesting `match` for a target language that does not support it is not an error: the session is created and that language's translated speech uses a preset voice instead.\n",
+        "description": "Target audio voice selection for synthesized speech. The default voice is language dependent.\nUse `match` for speaker match, which produces translated speech with a voice close to the speaker's voice. Speaker match is only available for target languages whose translated speech is provided by DeepL, not for languages provided through external service partners. See the [supported languages table](/docs/voice/supported-voice-languages) for details.\nRequesting `match` for a target language that does not support it is not an error: the session is created and that language's translated speech uses a preset voice instead.\n`match` is also required for the Aure v2 speech-to-speech model. See [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements).\n",
         "type": "string",
         "enum": [
           "male",
@@ -12177,7 +12177,7 @@
       },
       "VoiceSourceLanguageMode": {
         "type": "string",
-        "description": "Controls how the source_language value is used.\n- `auto`: Treats source language as a hint; server can override\n- `fixed`: Treats source language as mandatory; server must use this language. Requires `source_language`.",
+        "description": "Controls how the source_language value is used.\n- `auto`: Treats source language as a hint; server can override\n- `fixed`: Treats source language as mandatory; server must use this language. Requires `source_language`.\n\nThe Aure v2 speech-to-speech model requires `fixed`. See\n[Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements).",
         "enum": [
           "auto",
           "fixed"
