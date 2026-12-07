@@ -113,6 +113,6 @@ To list or inspect profiles, use [`GET /v3/style_profiles`](/api-reference/style
 
 ## Limits
 
-- A style profile links at most one style rule list per target language and up to 5 translation memories per source language. Linking more for the same language is rejected with `400 Bad Request`
+- A style profile links at most one style rule list per target language and up to 5 translation memories per source language. Sending two style rule lists for the same language is rejected with `400 Bad Request`
 - The number of style profiles per account depends on your plan. Creating one above the limit is rejected with `456`
 - `name` and `industry` are limited to 255 characters, `description` to 1000
