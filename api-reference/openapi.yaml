@@ -926,7 +926,7 @@ paths:
                   example: 3f1c9d0e-7a24-4b58-9c31-8f0e5d2a1b47
                 customizations:
                   description: |-
-                    All customizations of the request in one object: glossaries, a style rule list, custom instructions, a translation memory and example documents. For new integrations we recommend this object over the individual customization parameters. Each field behaves like the parameter it corresponds to.
+                    All customizations of the request in one object: glossaries, a style rule list, custom instructions, translation memories and example documents. For new integrations we recommend this object over the individual customization parameters. Each field behaves like the parameter it corresponds to.
 
                     Cannot be used together with `style_profile_id`, `glossary_id`, `glossary_ids`, `style_id`, `translation_memory_id`, `translation_memory_threshold` or `custom_instructions`. A request that combines them is rejected with `400 Bad Request` naming the conflicting parameter.
 
@@ -956,7 +956,13 @@ paths:
                         example: "Use a friendly, diplomatic tone"
                     translation_memories:
                       description: |-
-                        The translation memory to use for the translation, with an optional matching threshold. Corresponds to `translation_memory_id` and `translation_memory_threshold`. Currently one entry is supported; a request with more is rejected with `400 Bad Request`.
+                        Up to 5 translation memories to use for the translation, with an optional matching threshold. With one entry, this corresponds to `translation_memory_id` and `translation_memory_threshold`. With several, each segment is compared against all of them and the best match is applied, wherever it is stored; the order of the list does not set a priority.
+
+                        One threshold applies to every listed translation memory. Set it on the first entry only, or give every entry the same value. A request with more than 5 entries, the same translation memory twice, or different thresholds is rejected with `400 Bad Request`.
+
+                        When the request lists several translation memories, one that does not exist, that your account cannot access, or that does not support the language pair of the text is left out and reported in the response's `customizations.skipped_translation_memories`. If none of them can be used, the request is rejected with `404 Not Found`, as with a single translation memory.
+
+                        Very large translation memories may not all be searched in one request. They are then taken in the order listed, starting with the first, and the response sets `customizations.translation_memory_search_capped` to `true`. List the translation memories you rely on most first.
                       type: array
                       items:
                         type: object
@@ -1175,9 +1181,35 @@ paths:
                           example: v2
                         customizations:
                           description: Details about the customizations applied to this text.
-                            Present if the `show_translation_memory_matches` parameter is set to true.
+                            Present if the `show_translation_memory_matches` parameter is set to true, or if a
+                            request with several translation memories in `customizations.translation_memories`
+                            left one out or could not search all of them.
                           type: object
                           properties:
+                            skipped_translation_memories:
+                              description: |-
+                                The translation memories of `customizations.translation_memories` that could not be used for this text, each once, with the reason. A translation memory left out because of the search limit is not listed here; see `translation_memory_search_capped`. Only returned for requests that list several translation memories, and omitted when none was left out.
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  translation_memory_id:
+                                    $ref: '#/components/schemas/TranslationMemoryId'
+                                  reason:
+                                    description: |-
+                                      Why the translation memory was left out:
+                                       * `not_found` - it does not exist or your account cannot access it
+                                       * `language_pair_not_supported` - it does not support the language pair of the text
+                                    type: string
+                                    enum:
+                                      - not_found
+                                      - language_pair_not_supported
+                                    example: language_pair_not_supported
+                            translation_memory_search_capped:
+                              description: |-
+                                `true` when the listed translation memories were too large to search in full for this text, so a better match may exist in one that was not searched. Only returned for requests that list several translation memories, and omitted otherwise.
+                              type: boolean
+                              example: true
                             translation_memory_matches:
                               description: |-
                                 The translation memory segments that were integrated into the translated text, in text order. An empty list means nothing from the translation memory reached the output. A stored segment that was found but not used does not appear.
@@ -1407,6 +1439,18 @@ paths:
                   $ref: '#/components/schemas/TranslationMemoryId'
                 translation_memory_threshold:
                   $ref: '#/components/schemas/TranslationMemoryThreshold'
+                translation_memory_ids:
+                  description: |-
+                    Comma-separated list of up to 5 translation memory IDs to use for the translation. Each segment is compared against all of them and the best match is applied, wherever it is stored; the order of the list does not set a priority. `translation_memory_threshold` applies to every listed translation memory.
+
+                    Very large translation memories may not all be searched for one document. They are then taken in the order listed, starting with the first, so list the translation memories you rely on most first.
+
+                    Cannot be used together with `translation_memory_id`. A request that combines them, lists more than 5 translation memories, or contains an ID that is not a valid UUID is rejected with `400 Bad Request`.
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                    example: a74d88fb-ed2a-4943-a664-a4512398b994
                 custom_instructions:
                   description: |-
                     Specify a list of instructions to customize the translation behavior, as a JSON array of strings, for example `["Use a friendly, diplomatic tone"]`. Up to 10 custom instructions can be specified, each with a maximum of 300 characters.
@@ -1423,8 +1467,8 @@ paths:
                     the document. A component that does not fit the language pair is left out; this is not an error.
 
                     Cannot be combined with `glossary_id`, `glossary_ids`, `style_id`, `translation_memory_id`,
-                    `translation_memory_threshold` or `custom_instructions`. A request that combines them is rejected
-                    with `400 Bad Request`.
+                    `translation_memory_ids`, `translation_memory_threshold` or `custom_instructions`. A request that
+                    combines them is rejected with `400 Bad Request`.
                     A style profile that does not exist or that your account cannot access is not rejected at upload:
                     the document status reports an error with the message `Style profile not found.`.
                   type: string
@@ -4769,8 +4813,8 @@ paths:
                   - bd0a38f3-1831-440b-a8dd-2c702e2325ab
                 translation_memory_ids:
                   description: |-
-                    The IDs of the translation memories to link. At most one translation memory per source
-                    language. Defaults to an empty list.
+                    The IDs of the translation memories to link. Up to 5 translation memories per source
+                    language; linking more is rejected with `400 Bad Request`. Defaults to an empty list.
                   type: array
                   items:
                     type: string
@@ -5012,9 +5056,9 @@ paths:
                   - bd0a38f3-1831-440b-a8dd-2c702e2325ab
                 translation_memory_ids:
                   description: |-
-                    The IDs of the translation memories to link. At most one translation memory per source
-                    language. Replaces the linked translation memories in full. Send an empty list to
-                    unlink all of them.
+                    The IDs of the translation memories to link. Up to 5 translation memories per source
+                    language; linking more is rejected with `400 Bad Request`. Replaces the linked translation
+                    memories in full. Send an empty list to unlink all of them.
                   type: array
                   items:
                     type: string
@@ -7836,8 +7880,8 @@ components:
           - bd0a38f3-1831-440b-a8dd-2c702e2325ab
         translation_memory_ids:
           description: |-
-            The IDs of the translation memories linked to the style profile. A style profile links at most
-            one translation memory per source language.
+            The IDs of the translation memories linked to the style profile. A style profile links up to
+            5 translation memories per source language.
           type: array
           items:
             type: string
