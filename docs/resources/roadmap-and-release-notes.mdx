@@ -13,7 +13,8 @@ rss: true
 - A [translation memory](/docs/customize/using-translation-memories) reuses your stored translations for matching segments. You can now use up to 5 translation memories in one translation, for example one per product or client. Each segment gets the best match across all of them, and the order of the list doesn't set a priority.
 - On [`POST /v2/translate`](/api-reference/translate/request-translation#body-customizations), pass up to 5 entries in `customizations.translation_memories`. One matching threshold applies to all of them. A translation memory that doesn't exist, that your account can't access, or that doesn't support the language pair is left out and reported per text in `customizations.skipped_translation_memories`. If none of them can be used, the request is rejected with `404 Not Found`.
 - Very large translation memories may not all be searched in one request. They're then taken in the order listed, starting with the first, and the response sets `customizations.translation_memory_search_capped` to `true`.
-- On [`POST /v2/document`](/api-reference/document/upload-and-translate-a-document#body-translation-memory-ids), pass the IDs as a comma-separated list in `translation_memory_ids`. [Style profiles](/docs/customize/using-style-profiles) now link up to 5 translation memories per source language.
+- On [`POST /v2/document`](/api-reference/document/upload-and-translate-a-document#body-translation-memory-ids), pass the IDs as a comma-separated list in `translation_memory_ids`.
+- [Style profiles](/docs/customize/using-style-profiles) now link up to 5 translation memories per source language.
 - See [Translate with several translation memories](/docs/customize/using-translation-memories#step-5-translate-with-several-translation-memories) for an example.
 
 ## December 4 - Aure v2 Speech-to-Speech Translation for the Voice API
