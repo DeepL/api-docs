@@ -11,7 +11,7 @@ A style profile can link:
 
 - **Glossaries**: any number, optionally with a priority order
 - **Style rule lists**: at most one per target language
-- **Translation memories**: at most one per source language
+- **Translation memories**: up to 5 per source language
 
 Manage style profiles with the [style profiles endpoints](/api-reference/style-profiles/list-all-style-profiles), as shown below.
 
@@ -67,15 +67,15 @@ curl -X POST https://api.deepl.com/v2/translate \
 }'
 ```
 
-DeepL picks the components that fit the request once the source language is known: the glossaries with a dictionary for the language pair, the style rule list for the target language, and the translation memory whose source language matches the text. A component that doesn't fit is left out without an error, so the same profile works for every language pair it covers. You don't need to set `source_lang`; language detection works as usual.
+DeepL picks the components that fit the request once the source language is known: the glossaries with a dictionary for the language pair, the style rule list for the target language, and the translation memories whose source language matches the text. When several translation memories fit, each segment gets the best match across all of them. A component that doesn't fit is left out without an error, so the same profile works for every language pair it covers. You don't need to set `source_lang`; language detection works as usual.
 
 <Warning>
-A style profile replaces the individual customization parameters. A request that combines `style_profile_id` with `glossary_id`, `glossary_ids`, `style_id`, `translation_memory_id`, or `translation_memory_threshold` is rejected with `400 Bad Request`. On `/v2/translate`, the same applies to `custom_instructions`.
+A style profile replaces the individual customization parameters. A request that combines `style_profile_id` with `glossary_id`, `glossary_ids`, `style_id`, `translation_memory_id`, or `translation_memory_threshold` is rejected with `400 Bad Request`. On `/v2/translate`, the same applies to `custom_instructions`, and on `/v2/document` to `translation_memory_ids`.
 </Warning>
 
 If the style profile doesn't exist or your account can't access it, `/v2/translate` returns `404 Not Found`. `/v2/document` accepts the upload and reports the error in the [document status](/api-reference/document/check-document-status) with the message `Style profile not found.`.
 
-All `model_type` values are supported. Translation memories linked through a profile use the default matching threshold of 75. To see which parts of a text translation came from the profile's translation memory, see [Using Translation Memories](/docs/customize/using-translation-memories#step-4-see-which-segments-came-from-the-translation-memory).
+All `model_type` values are supported. Translation memories linked through a profile use the default matching threshold of 75. To see which parts of a text translation came from the profile's translation memories, see [Using Translation Memories](/docs/customize/using-translation-memories#step-4-see-which-segments-came-from-the-translation-memory).
 
 ## Set the glossary priority
 
@@ -113,6 +113,6 @@ To list or inspect profiles, use [`GET /v3/style_profiles`](/api-reference/style
 
 ## Limits
 
-- A style profile links at most one style rule list per target language and one translation memory per source language. Sending two for the same language is rejected with `400 Bad Request`
+- A style profile links at most one style rule list per target language and up to 5 translation memories per source language. Sending two style rule lists for the same language is rejected with `400 Bad Request`
 - The number of style profiles per account depends on your plan. Creating one above the limit is rejected with `456`
 - `name` and `industry` are limited to 255 characters, `description` to 1000

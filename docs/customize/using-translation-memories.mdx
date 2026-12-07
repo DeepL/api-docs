@@ -1,6 +1,6 @@
 ---
 title: "Using Translation Memories"
-description: "Learn how to retrieve your translation memories, use them in translation requests, and see which parts of a translation came from them"
+description: "Learn how to retrieve your translation memories, use one or several of them in translation requests, and see which parts of a translation came from them"
 covers: [Customize]
 public: true
 ---
@@ -11,14 +11,14 @@ Translation memories store and reuse previously created translations. When you t
 
 ## What you'll learn
 
-In this tutorial, we'll retrieve the translation memories on your account, use one in a translation request, adjust the matching threshold to control how closely source text must match a stored segment, and see which parts of a translation came from the translation memory.
+In this tutorial, we'll retrieve the translation memories on your account, use one in a translation request, adjust the matching threshold to control how closely source text must match a stored segment, see which parts of a translation came from the translation memory, and translate with several translation memories at once.
 
 ## Before you begin
 
 You'll need:
 
 - A DeepL API authentication key
-- At least one translation memory uploaded to your account via the DeepL UI
+- At least one translation memory uploaded to your account via the DeepL UI. Step 5 uses two more: a second German-to-English one and a German-to-French one.
 - A terminal or HTTP client for making API requests
 - Approximately 10 minutes
 
@@ -165,7 +165,7 @@ With a threshold of `100`, "Halloo Welt!" is no longer an exact match for "Hallo
 
 ## Step 4: See which segments came from the translation memory
 
-Finally, let's find out which parts of a translation came from the translation memory, for example so that only freshly translated text goes to human review. We'll send a text with two sentences, only the first of which is stored, and set `show_translation_memory_matches` to `true`.
+Next, let's find out which parts of a translation came from the translation memory, for example so that only freshly translated text goes to human review. We'll send a text with two sentences, only the first of which is stored, and set `show_translation_memory_matches` to `true`.
 
 ```sh
 curl -X POST 'https://api.deepl.com/v2/translate' \
@@ -215,6 +215,59 @@ Two things to notice about ranges:
 
 For the full behavior, including fuzzy matches, tag handling, and style profiles, see the [`show_translation_memory_matches` parameter reference](/api-reference/translate/request-translation#body-show-translation-memory-matches).
 
+## Step 5: Translate with several translation memories
+
+Your stored translations may be spread across several translation memories, for example one per product or client. You can pass up to 5 in one request, in the `customizations` object of the [text translation endpoint](/api-reference/translate/request-translation#body-customizations). Suppose your account also has a second translation memory, "Support phrases", that stores "Wie geht es dir?" as "How are you doing today?", and a third one that translates German to French. Pass all three:
+
+```sh
+curl -X POST 'https://api.deepl.com/v2/translate' \
+--header 'Authorization: DeepL-Auth-Key [yourAuthKey]' \
+--header 'Content-Type: application/json' \
+--data '{
+  "text": [
+    "Hallo Welt! Wie geht es dir?"
+  ],
+  "target_lang": "EN",
+  "customizations": {
+    "translation_memories": [
+      { "id": "a74d88fb-ed2a-4943-a664-a4512398b994" },
+      { "id": "5c2e9f14-8b3a-4d67-a0e1-7f9b2c4d6e83" },
+      { "id": "d0b7a3e2-61f4-4c8a-9e25-3a7c1b9f0d46" }
+    ]
+  }
+}'
+```
+
+**Expected output:**
+
+```json
+{
+  "translations": [
+    {
+      "detected_source_language": "DE",
+      "text": "Hello everyone! How are you doing today?",
+      "customizations": {
+        "skipped_translation_memories": [
+          {
+            "translation_memory_id": "d0b7a3e2-61f4-4c8a-9e25-3a7c1b9f0d46",
+            "reason": "language_pair_not_supported"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+Notice that "How are you doing today?" now comes from "Support phrases", while "Hello everyone!" still comes from "Greetings". Each sentence takes its stored translation from the translation memory that holds it. When more than one translation memory has a match for the same sentence, the best match is applied, wherever it is stored. The order of the list doesn't set a priority.
+
+The German-to-French translation memory can't be used for an English translation, so it's left out and listed in `skipped_translation_memories` instead of failing the request. A translation memory that doesn't exist or that your account can't access is reported the same way, with the reason `not_found`. The request fails only when none of the listed translation memories can be used.
+
+A few more things to know when you list several translation memories:
+
+- One matching threshold applies to all of them. Set `threshold` on the first entry only, or give every entry the same value.
+- Very large translation memories may not all be searched in one request. They're then taken in the order listed, starting with the first, and the response flags it. List the translation memories you rely on most first.
+
 ## What you've accomplished
 
 You've learned how to:
@@ -223,10 +276,13 @@ You've learned how to:
 - Use a translation memory in a translation request
 - Control the matching threshold to tune how closely source text must match a stored segment
 - Find out which segments of a translation came from the translation memory
+- Translate with several translation memories in one request
 
 ## See also
 
-- [List translation memories](/api-reference/translation-memory/list-translation-memories) — API reference
-- [Text translation endpoint](/api-reference/translate/request-translation#body-translation-memory-id) — `translation_memory_id` and `translation_memory_threshold` parameter reference
+- [List translation memories](/api-reference/translation-memory/list-translation-memories) - API reference
+- [Text translation endpoint](/api-reference/translate/request-translation#body-translation-memory-id) - `translation_memory_id` and `translation_memory_threshold` parameter reference
 - [`show_translation_memory_matches` parameter](/api-reference/translate/request-translation#body-show-translation-memory-matches) on the text translation endpoint
-- [Supported languages](/docs/getting-started/supported-languages) — check which languages support translation memories
+- [Supported languages](/docs/getting-started/supported-languages) - check which languages support translation memories
+- [`customizations.translation_memories`](/api-reference/translate/request-translation#body-customizations) - several translation memories in one text translation request
+- [Document translation endpoint](/api-reference/document/upload-and-translate-a-document#body-translation-memory-ids) - `translation_memory_ids` for several translation memories in one document translation
