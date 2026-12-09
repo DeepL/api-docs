@@ -992,7 +992,7 @@ paths:
                         What to do with a text when a glossary in `glossary_ids` has no dictionary for the language pair of that text. Currently only glossaries are affected.
 
                         * `fail` (default) - the request is rejected with `400 Bad Request`.
-                        * `skip` - the text is translated without that glossary. Glossaries that do have a dictionary for the language pair are still applied, and other texts in the request are not affected. This is most useful when you omit `source_lang`, because the source language of each text is detected and one request can mix languages.
+                        * `skip` - the text is translated without that glossary. Glossaries that do have a dictionary for the language pair are still applied, and other texts in the request are not affected.
 
                         The glossaries applied to each text are returned in `customizations.glossary_ids` of that translation. A glossary that does not exist or that your account cannot access is rejected with `404 Not Found`, whatever the value. The setting has no effect on a request without a glossary. Any value other than `fail` or `skip` is rejected with `400 Bad Request`.
                       type: string
