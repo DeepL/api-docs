@@ -161,7 +161,15 @@ If a request fails or detection picks the wrong language:
 - A `400` means the glossary has no dictionary for the detected source language and your `target_lang`. Add the dictionary, or set `source_lang` if detection picked the wrong language.
 - Short input, such as a single word, can be detected as the wrong language. Set `source_lang` for short text. See [Language detection](/docs/best-practices/language-detection).
 
-A multilingual glossary can hold a dictionary for each source language, and DeepL uses the one that matches the detected language. With `glossary_ids`, every listed glossary needs a dictionary for the detected language pair, otherwise the whole request returns a `400`.
+A multilingual glossary can hold a dictionary for each source language, and DeepL uses the one that matches the detected language. With `glossary_ids`, every listed glossary needs a dictionary for the detected language pair, otherwise the whole request returns a `400`, unless you [translate those texts without the glossary](#translate-texts-that-have-no-matching-dictionary).
+
+### Translate texts that have no matching dictionary
+
+By default, a glossary without a dictionary for the language pair of a text fails the whole request with a `400`. This is awkward when you translate texts in several languages in one request and the glossary covers only some of them.
+
+You can tell DeepL to translate those texts without the glossary instead. The texts with a matching dictionary still use it, and each translation reports which glossaries were applied to it, so you can see which texts were translated without one. A glossary that doesn't exist or that your account can't access still returns a `404`.
+
+The setting is available on [`/v2/translate`](/api-reference/translate/request-translation#body-customizations) in JSON request bodies. It works with and without `source_lang`.
 
 ## Edit a glossary
 

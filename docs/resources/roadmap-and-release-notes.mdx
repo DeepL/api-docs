@@ -9,6 +9,12 @@ rss: true
 </Update>
 
 <Update label="December 2026">
+## December 9 - Skip Glossaries Without a Matching Dictionary
+- A glossary without a dictionary for the language pair of a text used to fail the whole translation request with a `400`. You can now translate those texts without the glossary instead, for example when one request mixes texts in several languages and the glossary covers only some of them.
+- On [`POST /v2/translate`](/api-reference/translate/request-translation#body-customizations), set `customizations.on_no_match` to `skip`. The default, `fail`, keeps the current behavior. Glossaries with a matching dictionary are still applied, and a glossary that doesn't exist or that your account can't access still returns `404 Not Found`.
+- Each translation reports the glossaries applied to it in `customizations.glossary_ids`. An empty list means none was applied to that text.
+- See [Translate texts that have no matching dictionary](/docs/customize/managing-glossaries#translate-texts-that-have-no-matching-dictionary).
+
 ## December 7 - Multiple Translation Memories per Translation
 - A [translation memory](/docs/customize/using-translation-memories) reuses your stored translations for matching segments. You can now use up to 5 translation memories in one translation, for example one per product or client. Each segment gets the best match across all of them, and the order of the list doesn't set a priority.
 - On [`POST /v2/translate`](/api-reference/translate/request-translation#body-customizations), pass up to 5 entries in `customizations.translation_memories`. One matching threshold applies to all of them. A translation memory that doesn't exist, that your account can't access, or that doesn't support the language pair is left out and reported per text in `customizations.skipped_translation_memories`. If none of them can be used, the request is rejected with `404 Not Found`.

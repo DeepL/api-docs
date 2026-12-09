@@ -935,7 +935,7 @@ paths:
                   properties:
                     glossary_ids:
                       description: |-
-                        Up to 5 glossaries to use for the translation, in the order they should be applied. Corresponds to `glossary_ids`: every listed glossary must contain a dictionary for the language pair of the request. If `source_lang` is omitted, DeepL detects the source language and uses the dictionaries for the detected language pair.
+                        Up to 5 glossaries to use for the translation, in the order they should be applied. Corresponds to `glossary_ids`: every listed glossary must contain a dictionary for the language pair of the request, unless `on_no_match` is `skip`. If `source_lang` is omitted, DeepL detects the source language and uses the dictionaries for the detected language pair.
                       type: array
                       items:
                         type: string
@@ -987,6 +987,20 @@ paths:
                         type: string
                         format: uuid
                         example: 9e7b41c2-58da-4a03-b6f1-3c85e0d97a26
+                    on_no_match:
+                      description: |-
+                        What to do with a text when a glossary in `glossary_ids` has no dictionary for the language pair of that text. Currently only glossaries are affected.
+
+                        * `fail` (default) - the request is rejected with `400 Bad Request`.
+                        * `skip` - the text is translated without that glossary. Glossaries that do have a dictionary for the language pair are still applied, and other texts in the request are not affected. This is most useful when you omit `source_lang`, because the source language of each text is detected and one request can mix languages.
+
+                        The glossaries applied to each text are returned in `customizations.glossary_ids` of that translation. A glossary that does not exist or that your account cannot access is rejected with `404 Not Found`, whatever the value. The setting has no effect on a request without a glossary. Any value other than `fail` or `skip` is rejected with `400 Bad Request`.
+                      type: string
+                      enum:
+                        - fail
+                        - skip
+                      default: fail
+                      example: skip
                 tag_handling:
                   $ref: '#/components/schemas/TagHandlingOption'
                 tag_handling_version:
@@ -1181,11 +1195,20 @@ paths:
                           example: v2
                         customizations:
                           description: Details about the customizations applied to this text.
-                            Present if the `show_translation_memory_matches` parameter is set to true, or if a
+                            Present if the `show_translation_memory_matches` parameter is set to true, if a
                             request with several translation memories in `customizations.translation_memories`
-                            left one out or could not search all of them.
+                            left one out or could not search all of them, or if the request sets
+                            `customizations.on_no_match` together with a glossary.
                           type: object
                           properties:
+                            glossary_ids:
+                              description: |-
+                                The glossaries that were applied to this text. An empty list means every glossary was skipped for this text because none has a dictionary for its language pair. Only returned when the request sets `customizations.on_no_match` together with a glossary.
+                              type: array
+                              items:
+                                type: string
+                                format: uuid
+                                example: def3a26b-3e84-45b3-84ae-0c0aaf3525f7
                             skipped_translation_memories:
                               description: |-
                                 The translation memories of `customizations.translation_memories` that could not be used for this text, each once, with the reason. A translation memory left out because of the search limit is not listed here; see `translation_memory_search_capped`. Only returned for requests that list several translation memories, and omitted when none was left out.
