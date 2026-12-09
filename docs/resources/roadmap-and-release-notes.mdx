@@ -10,7 +10,7 @@ rss: true
 
 <Update label="December 2026">
 ## December 9 - Skip Glossaries Without a Matching Dictionary
-- A glossary without a dictionary for the language pair of a text used to fail the whole translation request with a `400`. You can now translate those texts without the glossary instead, for example when one request mixes texts in several languages and the glossary covers only some of them.
+- A glossary without a dictionary for the language pair of a text used to fail the whole translation request with a `400`. You can now translate those texts without the glossary instead, for example when one request mixes texts in several languages and the glossary covers only some of them. This is especially useful when you don't provide `source_lang`: DeepL then detects the language of each text, so you can't know in advance which texts a glossary covers.
 - On [`POST /v2/translate`](/api-reference/translate/request-translation#body-customizations), set `customizations.on_no_match` to `skip`. The default, `fail`, keeps the current behavior. Glossaries with a matching dictionary are still applied, and a glossary that doesn't exist or that your account can't access still returns `404 Not Found`.
 - Each translation reports the glossaries applied to it in `customizations.glossary_ids`. An empty list means none was applied to that text.
 - See [Translate texts that have no matching dictionary](/docs/customize/managing-glossaries#translate-texts-that-have-no-matching-dictionary).
