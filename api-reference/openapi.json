@@ -11713,7 +11713,7 @@
         "example": "html"
       },
       "TagHandlingVersionOption": {
-        "description": "Sets which version of the tag handling algorithm should be used. Options currently available:\n* `v1`: Traditional algorithm. Deprecated and will be removed; the removal date will be announced in advance.\n* `v2`: Improved algorithm released in October 2025. Recommended for all integrations.\n\nIf you don't specify `tag_handling_version`, accounts that first used tag handling on or after December 1, 2025 default to `v2`; all other accounts default to `v1`.\n\nThe `tag_handling_version` field in the response shows which version was applied.",
+        "description": "Sets which version of the tag handling algorithm should be used. Options currently available:\n* `v1`: Traditional algorithm. Deprecated and will be removed; the removal date will be announced in advance.\n* `v2`: Improved algorithm released in October 2025. Recommended for all integrations.\n\nIf you don't specify `tag_handling_version`, accounts that first used tag handling since December 1, 2025 default to `v2`; all other accounts default to `v1`.\n\nThe `tag_handling_version` field in the response shows which version was applied.",
         "type": "string",
         "enum": [
           "v2",
