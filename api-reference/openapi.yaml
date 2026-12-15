@@ -8899,8 +8899,8 @@ components:
     TagHandlingVersionOption:
       description: |-
         Sets which version of the tag handling algorithm should be used. Options currently available:
-        * `v2`: Improved algorithm released in October 2025. Recommended for all integrations.
-        * `v1`: Traditional algorithm. Deprecated and will be removed; the removal date will be announced in advance.
+        * `v2`: Current tag handling algorithm. Recommended.
+        * `v1`: Legacy algorithm. Deprecated; use `v2` instead. The removal date will be announced in advance.
 
         If you don't specify `tag_handling_version`, accounts that first used tag handling since December 1, 2025 default to `v2`; all other accounts default to `v1`.
 
