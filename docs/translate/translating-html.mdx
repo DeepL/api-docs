@@ -7,6 +7,10 @@ To translate HTML content, set the `tag_handling` parameter to `html`. The API e
 
 Set `tag_handling_version` to `v2` to use the improved tag handling algorithm. HTML input is never strictly parsed, so invalid HTML doesn't cause errors in either version. For version details and defaults, see the [`tag_handling_version` parameter](/api-reference/translate/request-translation).
 
+<Note>
+  v1 is deprecated and will be removed at a date announced in advance. Set `tag_handling_version=v2` explicitly unless your account already defaults to v2 (accounts that first used tag handling after December 1, 2025). See the [change notice](/docs/resources/breaking-changes-change-notices/december-2026-deprecation-of-tag-handling-v1).
+</Note>
+
 ```bash Example request
 curl -X POST https://api.deepl.com/v2/translate \
   --header "Content-Type: application/json" \

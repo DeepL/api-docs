@@ -1,0 +1,36 @@
+---
+title: "December 2026: Deprecation of tag handling v1"
+description: "DeepL is deprecating the v1 tag handling algorithm. Move to tag_handling_version=v2 before the deadline."
+---
+
+## Change Notice
+
+<Info>
+The removal date hasn't been set yet. DeepL will announce it in advance on this page.
+</Info>
+
+The v1 tag handling algorithm, selected with `tag_handling_version=v1` on the text translation API, is deprecated. v2, released in October 2025, is the current algorithm and receives all improvements to XML and HTML handling.
+
+* **Set `tag_handling_version=v2` explicitly** on requests that use `tag_handling` (`xml` or `html`). Accounts that first used tag handling after December 1, 2025 already default to v2; all other accounts still default to v1.
+* **Test representative content before switching.** Results differ between versions, so run your own documents through v2 and review the output before changing production traffic.
+* **Once the removal date arrives, `tag_handling_version=v1` is rejected** and requests that send it fail with a `400 Bad Request` response. Requests that don't specify a version are unaffected once your account defaults to v2.
+
+### What does v2 change?
+
+v2 overhauls how the API detects structure and segments sentences around tags. In particular, XML input is strictly parsed with v2: invalid XML (for example, an unclosed tag) returns the error `Tag handling parsing failed, please check input.` Make sure your XML is well-formed and handle this error in your integration.
+
+### When will v1 stop working?
+
+No date is set yet. DeepL will announce the removal date in advance on this page and in the release notes, so you'll have time to migrate.
+
+### What action should I take?
+
+If you develop your own application using the DeepL API:
+
+- Set `tag_handling_version=v2` in your requests (or remove a hardcoded `v1`) and verify the output on representative content.
+
+If you're using a third-party plugin or connector powered by the DeepL API:
+
+- Update to the most recent version of the plugin. If you experience trouble, contact the plugin provider so they're aware of this deprecation.
+
+For details on v2 behavior, see [Translating XML](/docs/translate/translating-xml) and [Translating HTML](/docs/translate/translating-html). For further questions, please visit [our support page](https://support.deepl.com).
