@@ -87,7 +87,7 @@ coverage (below).
 ## Coverage: every endpoint group needs a guide
 
 Each family splits into one or more **endpoint groups** (declared in `ia.yaml`; e.g.
-Voice has `Voice` for real-time streaming and `Translate Audio Files` for async jobs).
+Voice has the `Voice` group for real-time streaming).
 The coverage bar: **every group needs at least one guide — a tutorial OR a how-to —
 that covers it.** A section can and should have more; this is the floor that catches
 "we documented jobs but nothing for real-time."

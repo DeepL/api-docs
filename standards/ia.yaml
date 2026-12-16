@@ -40,7 +40,6 @@ families:
     narrative_home: own
     groups:
       - {name: Voice, tags: [VoiceAPI]}                       # real-time streaming
-      - {name: Translate Audio Files, tags: [VoiceTranslateJob]}  # async file jobs
 
   Admin:
     narrative_home: own

@@ -377,16 +377,6 @@
             ]
           },
           {
-            "group": "Translate Audio Files",
-            "hidden": true,
-            "pages": [
-              "api-reference/jobs-voice-translate",
-              "api-reference/jobs-voice-translate/create-voice-translate-job",
-              "api-reference/jobs-voice-translate/get-voice-translate-job-status",
-              "api-reference/jobs-voice-translate/reference"
-            ]
-          },
-          {
             "group": "Languages",
             "pages": [
               {
