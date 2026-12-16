@@ -178,6 +178,7 @@ components:
                   text: ' today?'
                   start_time: 1500
                   end_time: 2000
+              model_family: aure_v2
 
     TargetTranscriptUpdate:
       name: TargetTranscriptUpdate
@@ -208,6 +209,7 @@ components:
                 - text: ' hoy?'
                   start_time: 1500
                   end_time: 2000
+              model_family: aure_v2
 
     TargetMediaChunk:
       name: TargetMediaChunk
@@ -245,6 +247,7 @@ components:
                 - H0O2dBUMRQyBElkIBE9nZ1MAAAAAAAAAAAAAtJhTXAIAAAAAamZ0BwE=
               duration: 2400
               text: Hallo, wie geht es dir heute?
+              model_family: aure_v2
         - name: TargetMediaChunkSubsequent
           summary: Subsequent target media chunk
           payload:
@@ -459,6 +462,14 @@ components:
                 property of type `integer` (Estimated end time of the segment in the input stream in milliseconds).
               items:
                 $ref: '#/components/schemas/SourceTranscriptSegment'
+            model_family:
+              type: string
+              description: (Optional) Model family that produces this source transcript. Present only on the first
+                message with content after the model family of this source transcript first becomes known or changes.
+                The value applies to later messages of this stream until a new value is sent. An empty string means the
+                model family is not known. New values can be added at any time.
+              examples:
+                - aure_v2
 
     TargetTranscriptUpdatePayload:
       type: object
@@ -499,6 +510,14 @@ components:
                 property of type `integer` (Estimated end time of the segment in the input stream in milliseconds).
               items:
                 $ref: '#/components/schemas/TranscriptSegment'
+            model_family:
+              type: string
+              description: (Optional) Model family that produces this translation. Present only on the first message
+                with content after the model family of this target language's transcript first becomes known or changes.
+                The value applies to later messages of this stream until a new value is sent. An empty string means the
+                model family is not known. New values can be added at any time.
+              examples:
+                - aure_v2
 
     TargetMediaChunkPayload:
       type: object
@@ -558,6 +577,14 @@ components:
                 target transcript received via target transcript updates. This allows clients to associate audio chunks
                 with their corresponding transcript segments and display synchronized captions or subtitles during
                 playback.
+            model_family:
+              type: string
+              description: (Optional) Model family that produces this translated speech. Present only on the first
+                message with content after the model family of this target language's translated speech first becomes
+                known or changes. The value applies to later messages of this stream until a new value is sent. An empty
+                string means the model family is not known. New values can be added at any time.
+              examples:
+                - aure_v2
 
     EndOfSourceTranscriptPayload:
       type: object
