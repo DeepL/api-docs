@@ -63,11 +63,44 @@ Translation is always provided by DeepL. For some languages, transcription and t
 </Card>
 
 <Warning>
-    Transcription provided by external service partners (marked with ⎋) cannot yet auto-detect the source language,
-    which you must therefore specify explicitly.
+    Transcription provided by external service partners (marked with ⎋) cannot yet auto-detect the source language.
+    For these source languages, fix the source language on the [session request](/api-reference/voice/request-session) instead of using language detection.
 </Warning>
 
-To retrieve supported languages and feature availability programmatically, call [`GET /v3/languages?resource=voice`](/docs/languages/using-the-languages-api) and check for the `transcription` and `translated_speech` feature keys. The `external` flag on these features indicates if they are provided by an external service partner.
+Regional variants, such as English (American), French (Canadian), or Portuguese (Brazilian), are target languages only. To transcribe them, use the base language code (for example `en`, `fr`, or `pt`) as the source language. The **Transcription** column of a variant shows the support of its base language.
+
+To retrieve supported languages and feature availability programmatically, call [`GET /v3/languages?resource=voice&include=external`](/docs/languages/using-the-languages-api#filtering-by-availability) and check for the `transcription` and `translated_speech` feature keys. Features provided by an external service partner (marked with ⎋) are returned only when you add `include=external`, and carry `"external": true`. Without it, these languages are still listed, but the externally provided features are missing from their `features` object.
+
+```sh Example request
+curl -X GET 'https://api.deepl.com/v3/languages?resource=voice&include=external' \
+--header 'Authorization: DeepL-Auth-Key [yourAuthKey]'
+```
+
+```json Example response (truncated)
+[
+  {
+    "lang": "th",
+    "name": "Thai",
+    "status": "stable",
+    "usable_as_source": true,
+    "usable_as_target": true,
+    "features": {
+      "spoken_terms": {
+        "status": "stable",
+        "external": true
+      },
+      "transcription": {
+        "status": "stable",
+        "external": true
+      },
+      "translated_speech": {
+        "status": "stable",
+        "external": true
+      }
+    }
+  }
+]
+```
 
 A subset of these languages can use the Aure v2 speech-to-speech model. See [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements) for the languages and conditions.
 

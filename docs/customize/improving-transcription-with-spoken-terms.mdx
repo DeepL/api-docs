@@ -80,7 +80,7 @@ See the [Real-Time Voice Quickstart](/docs/voice/real-time-voice-quickstart) for
 
 To also control how your terms are **translated**, pass a `glossary_id` in the same session. Spoken Terms control how speech is recognized, and glossaries control how it's translated.
 
-Spoken Terms are available for all [DeepL Voice languages](https://support.deepl.com/hc/en-us/articles/26625846174364-DeepL-Voice-languages). To check a language programmatically, call [`GET /v3/languages?resource=voice`](/docs/languages/using-the-languages-api) and look for the `spoken_terms` feature key on the source language.
+Spoken Terms are available for every source language that lists the `spoken_terms` feature key in [`GET /v3/languages?resource=voice&include=external`](/docs/languages/using-the-languages-api#filtering-by-availability). Without `include=external`, the key is missing for languages whose transcription is provided by an external service partner. See [Supported Voice Languages](/docs/voice/supported-voice-languages) for details.
 
 ## Add terms as your vocabulary grows
 

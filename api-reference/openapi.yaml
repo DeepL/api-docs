@@ -3516,6 +3516,11 @@ paths:
                               - stable
                               - beta
                               - early_access
+                          external:
+                            description: |-
+                              `true` if the feature is provided by an external service partner. Omitted otherwise.
+                              Such features are returned only when the request includes `include=external`.
+                            type: boolean
                       example:
                         formality:
                           status: stable
@@ -5928,9 +5933,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          $ref: '#/components/responses/ForbiddenVoiceSession'
         '429':
-          $ref: '#/components/responses/TooManyRequests'
+          $ref: '#/components/responses/TooManyRequestsVoiceSession'
         '456':
           $ref: '#/components/responses/QuotaExceeded'
         '500':
@@ -5976,6 +5981,24 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '410':
+          description: |-
+            The session was terminated, for example because one of its tokens was used more than once.
+            Request a new session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Replay detected on session."
+        '428':
+          description: The session can no longer be resumed. Request a new session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "New session required."
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '456':
@@ -6290,6 +6313,26 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             message: "Forbidden. Authorization failed or feature not available for your plan."
+    ForbiddenVoiceSession:
+      description: |-
+        Authorization failed. Please supply a valid `DeepL-Auth-Key` via the `Authorization` header.
+        This error is also returned when the request uses an option your account isn't enabled for,
+        such as more translated speech targets than the
+        [session limits](/docs/voice/voice-api-requirements#session-limits) allow. The error message
+        says which setting to change.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequestsVoiceSession:
+      description: |-
+        Too many requests, or your account already has the maximum number of concurrent sessions open
+        (message "Too many concurrent connections."). See
+        [session limits](/docs/voice/voice-api-requirements#session-limits).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     QuotaExceededSpokenTerms:
       description: Quota exceeded. Spoken Terms collection limit reached for your plan.
       content:
@@ -8093,7 +8136,7 @@ components:
     SpokenTermsId:
       type: string
       format: uuid
-      description: (beta) The ID of a Spoken Terms collection used to inform transcription.
+      description: The ID of a Spoken Terms collection used to inform transcription.
       example: 7c4f1080-cfe2-41d4-8269-0e6ec15a0354
     ModelType:
       type: string
@@ -9286,7 +9329,9 @@ components:
       type: string
       description: |-
         Controls how the source_language value is used.
-        - `auto`: Treats source language as a hint; server can override
+        - `auto`: Treats source language as a hint; server can override. Not supported for source languages
+          whose transcription is provided by an external service partner; use `fixed` for those. See
+          [Supported Voice Languages](/docs/voice/supported-voice-languages).
         - `fixed`: Treats source language as mandatory; server must use this language. Requires `source_language`.
 
         The Aure v2 speech-to-speech model requires `fixed`. See
