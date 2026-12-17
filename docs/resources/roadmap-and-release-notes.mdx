@@ -9,6 +9,10 @@ rss: true
 </Update>
 
 <Update label="December 2026">
+## December 16 - Model Family on Voice API Output
+- The [Voice API](/docs/voice/overview) now reports which model family produces each output stream, such as `aure_v2` for [Aure v2](/docs/voice/understanding-voice-sessions#translated-speech-with-aure-v2) or `standard`.
+- On the [WebSocket stream](/api-reference/voice/websocket-streaming), source transcript updates, target transcript updates, and target media chunks carry an optional `model_family` field. It's set on the first message with content after a stream's model family becomes known or changes.
+
 ## December 9 - Skip Glossaries Without a Matching Dictionary
 - A glossary without a dictionary for the language pair of a text used to fail the whole translation request with a `400`. You can now translate those texts without the glossary instead, for example when one request mixes texts in several languages and the glossary covers only some of them. This is especially useful when you don't provide `source_lang`: DeepL then detects the language of each text, so you can't know in advance which texts a glossary covers.
 - On [`POST /v2/translate`](/api-reference/translate/request-translation#body-customizations), set `customizations.on_no_match` to `skip`. The default, `fail`, keeps the current behavior. Glossaries with a matching dictionary are still applied, and a glossary that doesn't exist or that your account can't access still returns `404 Not Found`.
